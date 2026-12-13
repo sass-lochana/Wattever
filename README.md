@@ -389,8 +389,12 @@ Wattever/
 ```
 Received files are stored in `received/`, copies of sent voice messages in `sent/` (both created at run time).
 
+## 18. License
+Released under the MIT License. See [LICENSE](LICENSE) for the full text.
 
+## Team Members
+Pasindu Abeysingha
+Nawam Hapuarachchi
+Sasanak Lochana
+Thisara Adhikarinayake
 
-
-
-oeihfuiewhfiuiahduih
