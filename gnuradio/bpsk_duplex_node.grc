@@ -1,0 +1,822 @@
+options:
+  parameters:
+    alias: ''
+    author: Wattever
+    catch_exceptions: 'True'
+    comment: ''
+    copyright: ''
+    description: 'Wattever duplex BPSK node: PlutoSDR Sink (TX) + PlutoSDR Source
+      (RX)'
+    gen_linking: dynamic
+    generate_options: no_gui
+    generator_class_name: PythonNoGuiGenerator
+    generator_module: gnuradio.grc.workflows.python_nogui
+    hier_block_src_path: '.:'
+    id: bpsk_duplex_node
+    max_nouts: '0'
+    output_language: python
+    realtime_scheduling: ''
+    run_command: '{python} -u {filename}'
+    run_options: run
+    thread_safe_setters: ''
+    title: BPSK Duplex Node
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: rx_lpf_taps
+  id: variable_low_pass_filter_taps
+  parameters:
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: 0.5*symbol_rate*(1+rrc_alpha)+max_cfo+5000
+    gain: '1.0'
+    samp_rate: samp_rate
+    value: ''
+    width: '60000'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [576, 280.0]
+    rotation: 0
+    state: 'true'
+- name: rx_rrc_taps
+  id: variable_rrc_filter_taps
+  parameters:
+    alpha: rrc_alpha
+    comment: ''
+    gain: '1.0'
+    ntaps: 11*sps+1
+    samp_rate: samp_rate
+    sym_rate: symbol_rate
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 280.0]
+    rotation: 0
+    state: 'true'
+- name: sps
+  id: variable
+  parameters:
+    comment: ''
+    value: int(samp_rate / symbol_rate)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 280.0]
+    rotation: 0
+    state: 'true'
+- name: tx_rrc_taps
+  id: variable_rrc_filter_taps
+  parameters:
+    alpha: rrc_alpha
+    comment: ''
+    gain: sps
+    ntaps: 11*sps+1
+    samp_rate: samp_rate
+    sym_rate: symbol_rate
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [192, 280.0]
+    rotation: 0
+    state: 'true'
+- name: buf_size
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Pluto Buffer Samples
+    short_id: z
+    type: intx
+    value: '8192'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1136, 136.0]
+    rotation: 0
+    state: 'true'
+- name: max_cfo
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Max Carrier Offset Hz
+    short_id: c
+    type: eng_float
+    value: '40000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 280.0]
+    rotation: 0
+    state: 'true'
+- name: max_payload
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Max Payload Bytes
+    short_id: x
+    type: intx
+    value: '96'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 136.0]
+    rotation: 0
+    state: 'true'
+- name: pluto_sink
+  id: iio_pluto_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    attenuation1: tx_atten
+    bandwidth: rf_bw
+    buffer_size: buf_size
+    comment: ''
+    cyclic: 'False'
+    filter: ''
+    filter_source: '''Auto'''
+    fpass: '0'
+    frequency: int(tx_freq)
+    fstop: '0'
+    len_tag_key: '""'
+    samplerate: samp_rate
+    type: fc32
+    uri: pluto_uri
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 396.0]
+    rotation: 0
+    state: 'true'
+- name: pluto_source
+  id: iio_pluto_source
+  parameters:
+    affinity: ''
+    alias: ''
+    bandwidth: rf_bw
+    bbdc: 'True'
+    buffer_size: buf_size
+    comment: ''
+    filter: ''
+    filter_source: '''Auto'''
+    fpass: '0'
+    frequency: int(rx_freq)
+    fstop: '0'
+    gain1: '''manual'''
+    len_tag_key: '""'
+    manual_gain1: rx_gain
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    quadrature: 'True'
+    rfdc: 'True'
+    samplerate: samp_rate
+    type: fc32
+    uri: pluto_uri
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [24, 556.0]
+    rotation: 0
+    state: 'true'
+- name: pluto_uri
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Pluto URI
+    short_id: u
+    type: str
+    value: '''ip:192.168.1.10'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: 'true'
+- name: rf_bw
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: RF Bandwidth Hz
+    short_id: b
+    type: intx
+    value: '400000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 8.0]
+    rotation: 0
+    state: 'true'
+- name: rrc_alpha
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: RRC Roll-off
+    short_id: l
+    type: eng_float
+    value: '0.35'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 136.0]
+    rotation: 0
+    state: 'true'
+- name: rx_agc
+  id: analog_agc2_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    attack_rate: 5e-2
+    comment: ''
+    decay_rate: 5e-4
+    gain: '1.0'
+    max_gain: '65536'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    reference: '1.0'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [536, 552.0]
+    rotation: 0
+    state: 'true'
+- name: rx_cfo
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Coarse CFO corrector for BPSK bursts.\n\nTwo independent\
+      \ E200 oscillators differ by up to tens of ppm, i.e. tens of kHz at VHF/UHF,\n\
+      far more than a Costas loop can pull in.  BPSK squared is a tone at 2*df, so\
+      \ this block\nsquares a sliding window, FFTs it, finds the tone, and derotates\
+      \ the stream by the estimate.\nThe estimate is held between bursts (oscillator\
+      \ offsets are quasi-static).\n\"\"\"\nimport numpy as np\nfrom gnuradio import\
+      \ gr\n\n\nclass blk(gr.sync_block):\n    def __init__(self, samp_rate=1000000.0,\
+      \ max_cfo=40000.0, fft_size=4096, hop=1024,\n                 thresh_db=18.0,\
+      \ smooth=0.6):\n        gr.sync_block.__init__(self, name='Coarse CFO Corrector',\n\
+      \                               in_sig=[np.complex64], out_sig=[np.complex64])\n\
+      \        self.fs = float(samp_rate)\n        self.N = int(fft_size)\n      \
+      \  self.hop = int(hop)\n        self.thresh_db = float(thresh_db)\n        self.smooth\
+      \ = float(smooth)\n        self.win = np.hanning(self.N).astype(np.float32)\n\
+      \        freqs = np.fft.fftfreq(self.N, 1.0 / self.fs)\n        self.idx = np.nonzero(np.abs(freqs)\
+      \ <= 2.0 * float(max_cfo))[0]\n        self.hist = np.zeros(0, np.complex64)\n\
+      \        self.cfo = 0.0\n        self.have_est = False\n        self.phase =\
+      \ 0.0\n        self.since = 0\n\n    def _estimate(self):\n        h = self.hist\
+      \ - self.hist.mean()\n        sp = np.abs(np.fft.fft((h * h) * self.win)) **\
+      \ 2\n        sub = sp[self.idx]\n        pk = int(np.argmax(sub))\n        ratio_db\
+      \ = 10.0 * np.log10((sub[pk] + 1e-30) / (np.median(sp) + 1e-30))\n        if\
+      \ ratio_db < self.thresh_db:\n            return\n        g = int(self.idx[pk])\n\
+      \        a, b, c = (np.log(sp[(g - 1) % self.N] + 1e-30), np.log(sp[g] + 1e-30),\n\
+      \                   np.log(sp[(g + 1) % self.N] + 1e-30))\n        den = a -\
+      \ 2.0 * b + c\n        delta = 0.5 * (a - c) / den if den != 0 else 0.0\n  \
+      \      k = g + delta\n        if k > self.N / 2:\n            k -= self.N\n\
+      \        est = 0.5 * k * self.fs / self.N\n        if self.have_est:\n     \
+      \       self.cfo = (1 - self.smooth) * self.cfo + self.smooth * est\n      \
+      \  else:\n            self.cfo = est\n            self.have_est = True\n\n \
+      \   def work(self, input_items, output_items):\n        x = input_items[0]\n\
+      \        y = output_items[0]\n        n = len(x)\n        i = 0\n        while\
+      \ i < n:\n            m = min(self.hop - self.since, n - i)\n            seg\
+      \ = x[i:i + m]\n            w = 2.0 * np.pi * self.cfo / self.fs\n         \
+      \   rot = np.exp(-1j * (self.phase + w * np.arange(m))).astype(np.complex64)\n\
+      \            y[i:i + m] = seg * rot\n            self.phase = (self.phase +\
+      \ w * m) % (2.0 * np.pi)\n            self.hist = np.concatenate([self.hist,\
+      \ seg])[-self.N:]\n            self.since += m\n            i += m\n       \
+      \     if self.since >= self.hop:\n                self.since = 0\n         \
+      \       if len(self.hist) == self.N:\n                    self._estimate()\n\
+      \        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    fft_size: '4096'
+    hop: '1024'
+    max_cfo: max_cfo
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    smooth: '0.6'
+    thresh_db: '18.0'
+  states:
+    _io_cache: ('Coarse CFO Corrector', 'blk', [('samp_rate', '1000000.0'), ('max_cfo',
+      '40000.0'), ('fft_size', '4096'), ('hop', '1024'), ('thresh_db', '18.0'), ('smooth',
+      '0.6')], [('0', 'complex', 1)], [('0', 'complex', 1)], '', ['hop', 'smooth',
+      'thresh_db'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 744.0]
+    rotation: 0
+    state: 'true'
+- name: rx_costas
+  id: digital_costas_loop_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    order: '2'
+    use_snr: 'False'
+    w: '0.05'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1104, 680.0]
+    rotation: 0
+    state: 'true'
+- name: rx_frame_sync
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Frame Sync: locate preamble-tail + sync word in the sliced\
+      \ bit stream, cut out one frame body.\n\nInputs : 0 = complex symbols (after\
+      \ Costas), 1 = hard bits (uint8 0/1), same rate.\nOutput : message port 'frames'\
+      \ -> PMT pair(dict{snr_db, inverted}, u8vector(body)).\nBody layout: TYPE SRC\
+      \ DST SEQ LEN PAYLOAD[LEN] CRC16(2).  LEN is byte 4, so the block can\nfind\
+      \ the frame end without understanding the rest.  CRC/address checks happen in\
+      \ Python.\nThe 48-bit pattern 0xAAAA1ACFFC1D is matched with up to `tolerance`\
+      \ bit errors, in normal and\ninverted polarity (Costas loop for BPSK has a 180\
+      \ degree ambiguity).\n\"\"\"\nimport numpy as np\nimport pmt\nfrom gnuradio\
+      \ import gr\n\nPATTERN_HEX = 'AAAA1ACFFC1D'\nHDR_BYTES = 5\nCRC_BYTES = 2\n\n\
+      \nclass blk(gr.sync_block):\n    def __init__(self, tolerance=4, max_payload=96):\n\
+      \        gr.sync_block.__init__(self, name='Frame Sync', in_sig=[np.complex64,\
+      \ np.uint8], out_sig=None)\n        self.tol = int(tolerance)\n        self.max_payload\
+      \ = int(max_payload)\n        pat = np.unpackbits(np.frombuffer(bytes.fromhex(PATTERN_HEX),\
+      \ np.uint8))\n        self.pat = pat.astype(np.float32) * 2 - 1\n        self.plen\
+      \ = len(self.pat)\n        self.bits = np.zeros(0, np.uint8)\n        self.syms\
+      \ = np.zeros(0, np.complex64)\n        self.state = 0          # 0 search, 1\
+      \ header, 2 body\n        self.inv = 0\n        self.total = 0\n        self.message_port_register_out(pmt.intern('frames'))\n\
+      \n    def _emit(self, bits, syms):\n        data = np.packbits(bits ^ self.inv).tobytes()\n\
+      \        mag = np.abs(syms.real)\n        noise = float(np.var(mag) + np.mean(syms.imag\
+      \ ** 2))\n        snr = 10.0 * np.log10(max(float(np.mean(mag)) ** 2, 1e-12)\
+      \ / max(noise, 1e-12))\n        meta = pmt.make_dict()\n        meta = pmt.dict_add(meta,\
+      \ pmt.intern('snr_db'), pmt.from_double(float(snr)))\n        meta = pmt.dict_add(meta,\
+      \ pmt.intern('inverted'), pmt.from_bool(bool(self.inv)))\n        self.message_port_pub(pmt.intern('frames'),\n\
+      \                              pmt.cons(meta, pmt.init_u8vector(len(data), list(data))))\n\
+      \n    def work(self, input_items, output_items):\n        n = len(input_items[0])\n\
+      \        self.syms = np.concatenate([self.syms, input_items[0]])\n        self.bits\
+      \ = np.concatenate([self.bits, input_items[1]])\n        while True:\n     \
+      \       if self.state == 0:\n                if len(self.bits) < self.plen:\n\
+      \                    break\n                corr = np.correlate(self.bits.astype(np.float32)\
+      \ * 2 - 1, self.pat, 'valid')\n                match = (self.plen + corr) /\
+      \ 2.0\n                cand = np.nonzero((match >= self.plen - self.tol) | (match\
+      \ <= self.tol))[0]\n                if len(cand) == 0:\n                   \
+      \ keep = self.plen - 1\n                    self.bits = self.bits[-keep:]\n\
+      \                    self.syms = self.syms[-keep:]\n                    break\n\
+      \                c = int(cand[0])\n                self.inv = 1 if match[c]\
+      \ <= self.tol else 0\n                cut = c + self.plen\n                self.bits\
+      \ = self.bits[cut:]\n                self.syms = self.syms[cut:]\n         \
+      \       self.state = 1\n            if self.state == 1:\n                if\
+      \ len(self.bits) < HDR_BYTES * 8:\n                    break\n             \
+      \   hdr = np.packbits(self.bits[:HDR_BYTES * 8] ^ self.inv)\n              \
+      \  length = int(hdr[4])\n                if length > self.max_payload:\n   \
+      \                 self.state = 0\n                    continue\n           \
+      \     self.total = (HDR_BYTES + length + CRC_BYTES) * 8\n                self.state\
+      \ = 2\n            if self.state == 2:\n                if len(self.bits) <\
+      \ self.total:\n                    break\n                self._emit(self.bits[:self.total],\
+      \ self.syms[:self.total])\n                self.bits = self.bits[self.total:]\n\
+      \                self.syms = self.syms[self.total:]\n                self.state\
+      \ = 0\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    max_payload: max_payload
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tolerance: '4'
+  states:
+    _io_cache: ('Frame Sync', 'blk', [('tolerance', '4'), ('max_payload', '96')],
+      [('0', 'complex', 1), ('1', 'byte', 1)], [('frames', 'message', 1)], '', ['max_payload'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1456, 680.0]
+    rotation: 0
+    state: 'true'
+- name: rx_freq
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: RX Frequency Hz
+    short_id: r
+    type: eng_float
+    value: '1396200000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 8.0]
+    rotation: 0
+    state: 'true'
+- name: rx_gain
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: RX Gain dB
+    short_id: g
+    type: eng_float
+    value: '40.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 280.0]
+    rotation: 0
+    state: 'true'
+- name: rx_lpf
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: rx_lpf_taps
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [232, 560.0]
+    rotation: 0
+    state: 'true'
+- name: rx_matched
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: rx_rrc_taps
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [624, 776.0]
+    rotation: 0
+    state: 'true'
+- name: rx_port
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: ZMQ RX Port
+    short_id: q
+    type: intx
+    value: '5556'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 136.0]
+    rotation: 0
+    state: 'true'
+- name: rx_real
+  id: blocks_complex_to_real
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1344, 920.0]
+    rotation: 0
+    state: 'true'
+- name: rx_slicer
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1416, 816.0]
+    rotation: 0
+    state: 'true'
+- name: rx_timing
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.03'
+    max_dev: '1.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: sps
+    ted_gain: '1.0'
+    ted_type: digital.TED_MUELLER_AND_MULLER
+    type: cc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 556.0]
+    rotation: 0
+    state: 'true'
+- name: samp_rate
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Sample Rate Hz
+    short_id: s
+    type: intx
+    value: '1000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [568, 8.0]
+    rotation: 0
+    state: 'true'
+- name: symbol_rate
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Symbol Rate Bd
+    short_id: y
+    type: intx
+    value: '50000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 8.0]
+    rotation: 0
+    state: 'true'
+- name: tx_amp
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: TX Digital Amplitude
+    short_id: m
+    type: eng_float
+    value: '0.7'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [388, 140]
+    rotation: 0
+    state: 'true'
+- name: tx_atten
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: TX Attenuation dB
+    short_id: a
+    type: eng_float
+    value: '30.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1136, 8.0]
+    rotation: 0
+    state: 'true'
+- name: tx_burst
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"TX Burst Source: PDU bytes -> BPSK symbols (complex), idle\
+      \ = 0+0j (no carrier).\n\nMessage input 'pdu' : PMT pair(meta, u8vector) holding\
+      \ one complete over-the-air frame\n                      (preamble + sync word\
+      \ + body).  Bits are sent MSB first, bit 0 -> -1, bit 1 -> +1.\nOutput (complex64)\
+      \  : BPSK symbols at the symbol rate (the RRC interpolator follows).\nThe block\
+      \ never starves the PlutoSDR Sink: when no frame is queued it emits idle symbols.\n\
+      \nLOW-LATENCY NOTE (speed-up version): this block used to output uint8 \"bit\"\
+      \ symbols into a separate\nChunks-to-Symbols block.  Because a source that fills\
+      \ idle never lets its output buffers drain, every\nqueued frame had to wait\
+      \ behind two always-full buffers of idle symbols (uint8 buffers are at least\n\
+      4096 items -> 82 ms, plus 4096 complex items in the mapper -> 82 ms) before\
+      \ reaching the radio, i.e.\n~165 ms of extra latency on EVERY transmission.\
+      \  Mapping to complex here and keeping this block's output\nbuffer small (maxoutbuf=512\
+      \ in the flowgraph -> ~10 ms at 50 kBd) removes that delay; the ARQ round trip\n\
+      (DATA + ACK, and twice that via the hub) shrinks accordingly.  The waveform\
+      \ on the air is identical.\n\"\"\"\nimport threading\nfrom collections import\
+      \ deque\n\nimport numpy as np\nimport pmt\nfrom gnuradio import gr\n\n_TABLE\
+      \ = np.array([-1 + 0j, 1 + 0j, 0j], dtype=np.complex64)\n\n\nclass blk(gr.sync_block):\n\
+      \    def __init__(self, guard_bits=32):\n        gr.sync_block.__init__(self,\
+      \ name='TX Burst Source', in_sig=None, out_sig=[np.complex64])\n        self.guard_bits\
+      \ = int(guard_bits)\n        self._q = deque()\n        self._cur = None\n \
+      \       self._pos = 0\n        self._lock = threading.Lock()\n        self.message_port_register_in(pmt.intern('pdu'))\n\
+      \        self.set_msg_handler(pmt.intern('pdu'), self._handle)\n\n    def _handle(self,\
+      \ msg):\n        if not pmt.is_pair(msg):\n            return\n        data\
+      \ = pmt.cdr(msg)\n        if not pmt.is_u8vector(data):\n            return\n\
+      \        raw = np.array(pmt.u8vector_elements(data), dtype=np.uint8)\n     \
+      \   bits = np.concatenate([np.unpackbits(raw), np.full(self.guard_bits, 2, np.uint8)])\n\
+      \        frame = _TABLE[bits]\n        with self._lock:\n            self._q.append(frame)\n\
+      \n    def work(self, input_items, output_items):\n        out = output_items[0]\n\
+      \        n = len(out)\n        filled = 0\n        while filled < n:\n     \
+      \       if self._cur is None:\n                with self._lock:\n          \
+      \          if not self._q:\n                        break\n                \
+      \    self._cur = self._q.popleft()\n                    self._pos = 0\n    \
+      \        take = min(n - filled, len(self._cur) - self._pos)\n            out[filled:filled\
+      \ + take] = self._cur[self._pos:self._pos + take]\n            filled += take\n\
+      \            self._pos += take\n            if self._pos >= len(self._cur):\n\
+      \                self._cur = None\n        if filled < n:\n            out[filled:]\
+      \ = 0\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    guard_bits: '32'
+    maxoutbuf: '512'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('TX Burst Source', 'blk', [('guard_bits', '32')], [('pdu', 'message',
+      1)], [('0', 'complex', 1)], '', ['guard_bits'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 456.0]
+    rotation: 0
+    state: 'true'
+- name: tx_freq
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: TX Frequency Hz
+    short_id: t
+    type: eng_float
+    value: '1395000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 8.0]
+    rotation: 0
+    state: 'true'
+- name: tx_port
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: ZMQ TX Port
+    short_id: p
+    type: intx
+    value: '5555'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [578, 140]
+    rotation: 0
+    state: 'true'
+- name: tx_rrc
+  id: interp_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    interp: sps
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: tx_rrc_taps
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [568, 448.0]
+    rotation: 0
+    state: 'true'
+- name: tx_scale
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: tx_amp
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [856, 456.0]
+    rotation: 0
+    state: 'true'
+- name: zmq_rx_out
+  id: zeromq_push_msg_sink
+  parameters:
+    address: '''tcp://127.0.0.1:%d'' % rx_port'
+    affinity: ''
+    alias: ''
+    bind: 'True'
+    comment: ''
+    timeout: '100'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1744, 680.0]
+    rotation: 0
+    state: 'true'
+- name: zmq_tx_in
+  id: zeromq_pull_msg_source
+  parameters:
+    address: '''tcp://127.0.0.1:%d'' % tx_port'
+    affinity: ''
+    alias: ''
+    bind: 'True'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    timeout: '100'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [24, 448.0]
+    rotation: 0
+    state: 'true'
+
+connections:
+- [pluto_source, '0', rx_lpf, '0']
+- [rx_agc, '0', rx_matched, '0']
+- [rx_cfo, '0', rx_agc, '0']
+- [rx_costas, '0', rx_frame_sync, '0']
+- [rx_costas, '0', rx_real, '0']
+- [rx_frame_sync, frames, zmq_rx_out, in]
+- [rx_lpf, '0', rx_cfo, '0']
+- [rx_matched, '0', rx_timing, '0']
+- [rx_real, '0', rx_slicer, '0']
+- [rx_slicer, '0', rx_frame_sync, '1']
+- [rx_timing, '0', rx_costas, '0']
+- [tx_burst, '0', tx_rrc, '0']
+- [tx_rrc, '0', tx_scale, '0']
+- [tx_scale, '0', pluto_sink, '0']
+- [zmq_tx_in, out, tx_burst, pdu]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
